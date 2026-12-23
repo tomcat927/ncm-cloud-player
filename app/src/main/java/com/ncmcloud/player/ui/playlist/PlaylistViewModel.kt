@@ -202,7 +202,11 @@ class PlaylistViewModel(
                     val updated = detail.copy(tracks = detail.tracks.filterIndexed { i, _ -> i != index })
                     _detail.value = updated
                     _playlists.value = _playlists.value.map {
-                        if (it.id == detail.id) it.copy(trackCount = updated.tracks.size) else it
+                        // tracks 已包含云盘歌曲，更新后真实总数 = updated.tracks.size；
+                        // 显示用 trackCount + cloudTrackCount，故 trackCount 需扣除云盘部分，避免重复计数
+                        if (it.id == detail.id) {
+                            it.copy(trackCount = (updated.tracks.size - it.cloudTrackCount).coerceAtLeast(0))
+                        } else it
                     }
                     playlistTrackCache[detail.id] = playlistTrackCache[detail.id].orEmpty() - song.songId
                     _detailMessage.value = "已从歌单移除《${song.displayTitle}》"
