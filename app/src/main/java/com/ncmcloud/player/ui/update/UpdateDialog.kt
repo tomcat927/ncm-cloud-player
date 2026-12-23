@@ -98,7 +98,8 @@ fun UpdateDialog() {
 
         is UpdateState.Downloading -> {
             AlertDialog(
-                onDismissRequest = { },
+                // 点返回/点外部同样转入后台下载，下载任务由 WorkManager 继续
+                onDismissRequest = { viewModel.dismiss() },
                 title = { Text("正在下载更新") },
                 text = {
                     Column(
@@ -117,9 +118,16 @@ fun UpdateDialog() {
                             )
                             Text("$percent%", style = MaterialTheme.typography.bodySmall)
                         }
+                        Text(
+                            "点「后台下载」可继续使用 App，下载在后台进行，进度见通知栏",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 },
-                confirmButton = {},
+                confirmButton = {
+                    TextButton(onClick = { viewModel.dismiss() }) { Text("后台下载") }
+                },
             )
         }
 
