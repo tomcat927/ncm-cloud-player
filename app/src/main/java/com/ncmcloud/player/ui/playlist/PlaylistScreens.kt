@@ -176,7 +176,7 @@ fun PlaylistScreen(onClose: () -> Unit) {
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
-                                    "${playlist.trackCount} 首",
+                                    "${playlist.totalTrackCount} 首",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -277,6 +277,14 @@ private fun PlaylistDetailContent(
                 Icon(Icons.Filled.PlayArrow, contentDescription = null)
                 Spacer(modifier = Modifier.width(6.dp))
                 Text("播放全部（${detail.tracks.size} 首）")
+            }
+            if (detail.cloudTrackCount > 0) {
+                Text(
+                    "歌单共 ${detail.totalTrackCount} 首，其中 ${detail.cloudTrackCount} 首为云盘歌曲，因网易接口限制暂不支持在歌单内展示/播放",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
             }
             message?.let {
                 Text(

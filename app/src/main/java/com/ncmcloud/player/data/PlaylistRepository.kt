@@ -22,6 +22,7 @@ class PlaylistRepository(private val playlistApi: PlaylistApi) {
                 id = it.id,
                 name = it.name,
                 trackCount = it.trackCount,
+                cloudTrackCount = it.cloudTrackCount,
                 coverUrl = it.coverImgUrl,
             )
         }
@@ -31,7 +32,13 @@ class PlaylistRepository(private val playlistApi: PlaylistApi) {
         val resp = playlistApi.getPlaylistDetail(PlaylistDetailRequest(id = id))
         if (!resp.isSuccess) throw IllegalStateException("歌单详情接口返回 code=${resp.code}")
         val detail = resp.playlist ?: throw IllegalStateException("歌单详情为空")
-        return NeteasePlaylistDetailData(id = detail.id, name = detail.name, tracks = detail.tracks)
+        return NeteasePlaylistDetailData(
+            id = detail.id,
+            name = detail.name,
+            trackCount = detail.trackCount,
+            cloudTrackCount = detail.cloudTrackCount,
+            tracks = detail.tracks,
+        )
     }
 
     suspend fun addTrack(playlistId: Long, songId: Long) =
@@ -77,11 +84,19 @@ data class NeteasePlaylistSummary(
     val id: Long,
     val name: String,
     val trackCount: Int,
+    val cloudTrackCount: Int,
     val coverUrl: String,
-)
+) {
+    // 真实歌曲总数：trackCount 不含云盘歌曲，需加上 cloudTrackCount
+    val totalTrackCount: Int get() = trackCount + cloudTrackCount
+}
 
 data class NeteasePlaylistDetailData(
     val id: Long,
     val name: String,
+    val trackCount: Int,
+    val cloudTrackCount: Int,
     val tracks: List<com.ncmcloud.player.feature.playlist.data.NeteaseTrack>,
-)
+) {
+    val totalTrackCount: Int get() = trackCount + cloudTrackCount
+}

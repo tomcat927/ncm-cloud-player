@@ -22,14 +22,22 @@ data class PlaylistUiItem(
     val id: Long,
     val name: String,
     val trackCount: Int,
-)
+    // 云盘歌曲单独计数，真实歌曲数需相加
+    val cloudTrackCount: Int,
+) {
+    val totalTrackCount: Int get() = trackCount + cloudTrackCount
+}
 
 // 歌单详情（曲目已映射为 CloudSong，可直接进播放队列）
 data class PlaylistDetailUi(
     val id: Long,
     val name: String,
+    val trackCount: Int,
+    val cloudTrackCount: Int,
     val tracks: List<CloudSong>,
-)
+) {
+    val totalTrackCount: Int get() = trackCount + cloudTrackCount
+}
 
 // "添加到歌单"弹层的单个歌单条目
 data class CollectUiItem(
@@ -94,7 +102,12 @@ class PlaylistViewModel(
     private suspend fun fetchPlaylists(): List<PlaylistUiItem> {
         val uid = resolveUid()
         return playlistRepository.getMyPlaylists(uid).map {
-            PlaylistUiItem(id = it.id, name = it.name, trackCount = it.trackCount)
+            PlaylistUiItem(
+                id = it.id,
+                name = it.name,
+                trackCount = it.trackCount,
+                cloudTrackCount = it.cloudTrackCount,
+            )
         }
     }
 
@@ -114,6 +127,8 @@ class PlaylistViewModel(
                 PlaylistDetailUi(
                     id = data.id,
                     name = data.name,
+                    trackCount = data.trackCount,
+                    cloudTrackCount = data.cloudTrackCount,
                     tracks = data.tracks.map { it.toCloudSong() },
                 )
             }.onFailure { AppLogger.e(TAG, "拉取歌单详情失败 id=$id", it) }

@@ -87,6 +87,8 @@ data class NeteasePlaylist(
     val name: String = "",
     val coverImgUrl: String = "",
     val trackCount: Int = 0,
+    // 云盘歌曲单独计数：云盘歌曲不计入 trackCount，真实歌曲数 = trackCount + cloudTrackCount
+    val cloudTrackCount: Int = 0,
     val userId: Long = 0,
 )
 
@@ -110,6 +112,8 @@ data class NeteasePlaylistDetail(
     val id: Long = 0,
     val name: String = "",
     val trackCount: Int = 0,
+    // 云盘歌曲单独计数，且不会出现在 tracks/trackIds 里
+    val cloudTrackCount: Int = 0,
     val tracks: List<NeteaseTrack> = emptyList(),
     val trackIds: List<NeteaseTrackId> = emptyList(),
 )
