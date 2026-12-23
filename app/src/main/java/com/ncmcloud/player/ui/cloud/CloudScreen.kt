@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CircularProgressIndicator
@@ -36,6 +37,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -74,6 +76,7 @@ fun CloudScreen(
     val state by viewModel.state.collectAsState()
     val diskSummary by viewModel.diskSummary.collectAsState()
     val isLoadingMore by viewModel.isLoadingMore.collectAsState()
+    val isRefreshing by viewModel.isRefreshing.collectAsState()
     val hasMore by viewModel.hasMore.collectAsState()
     val loadMoreError by viewModel.loadMoreError.collectAsState()
     val collectState by playlistViewModel.collect.collectAsState()
@@ -89,6 +92,14 @@ fun CloudScreen(
                     )
                 },
                 actions = {
+                    IconButton(
+                        onClick = {
+                            AppLogger.i("UI", "点击:云盘-刷新")
+                            viewModel.refresh()
+                        },
+                    ) {
+                        Icon(Icons.Filled.Refresh, contentDescription = "刷新")
+                    }
                     IconButton(onClick = onOpenPlaylists) {
                         Icon(Icons.Filled.LibraryMusic, contentDescription = "歌单")
                     }
@@ -162,6 +173,11 @@ fun CloudScreen(
                                 .padding(horizontal = 16.dp, vertical = 8.dp),
                         )
 
+                        PullToRefreshBox(
+                            isRefreshing = isRefreshing,
+                            onRefresh = { viewModel.refresh() },
+                            modifier = Modifier.fillMaxSize(),
+                        ) {
                         if (filtered.isEmpty()) {
                             Box(
                                 modifier = Modifier
@@ -244,6 +260,7 @@ fun CloudScreen(
                                     }
                                 }
                             }
+                        }
                         }
                     }
                 }

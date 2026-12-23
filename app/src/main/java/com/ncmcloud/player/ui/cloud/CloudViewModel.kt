@@ -39,6 +39,9 @@ class CloudViewModel(
     private val _isLoadingMore = MutableStateFlow(false)
     val isLoadingMore: StateFlow<Boolean> = _isLoadingMore.asStateFlow()
 
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
+
     private val _hasMore = MutableStateFlow(false)
     val hasMore: StateFlow<Boolean> = _hasMore.asStateFlow()
 
@@ -71,6 +74,24 @@ class CloudViewModel(
         loadingJob = viewModelScope.launch { loadPagesFromCurrentOffset() }
     }
 
+    // 刷新（顶栏按钮 / 下拉）：保留旧列表，顶部显示指示器，重新拉取全部云盘歌曲
+    fun refresh() {
+        if (loadingJob?.isActive == true) return
+        _isRefreshing.value = true
+        _loadMoreError.value = null
+        loadingJob = viewModelScope.launch {
+            try {
+                offset = 0
+                loaded.clear()
+                loadedIds.clear()
+                _hasMore.value = true
+                loadPagesFromCurrentOffset()
+            } finally {
+                _isRefreshing.value = false
+            }
+        }
+    }
+
     private suspend fun loadPagesFromCurrentOffset() {
         var firstPage = loaded.isEmpty()
         while (_hasMore.value) {
@@ -83,7 +104,13 @@ class CloudViewModel(
                 val message = error.message ?: "加载云盘失败"
                 _isLoadingMore.value = false
                 if (loaded.isEmpty()) {
-                    _state.value = CloudState.Error(message)
+                    // 下拉刷新失败时保留旧列表；只有首次进入/重试失败才切错误页
+                    if (_state.value is CloudState.Content) {
+                        _loadMoreError.value = message
+                    } else {
+                        _state.value = CloudState.Error(message)
+                    }
+                    AppLogger.e(TAG, "云盘加载失败 offset=$offset loaded=${loaded.size}", error)
                 } else {
                     _loadMoreError.value = message
                     AppLogger.e(TAG, "云盘分页失败 offset=$offset loaded=${loaded.size}", error)
